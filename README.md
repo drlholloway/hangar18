@@ -39,6 +39,10 @@ macOS.
 
 No adapter? Settings → **Demo car**.
 
+The [wiki](https://github.com/drlholloway/hangar18/wiki) has the full guide:
+recording a useful drive, reading the charts, manufacturer data, getting
+logs off the phone.
+
 ## Analyze a log
 
 ```sh

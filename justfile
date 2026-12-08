@@ -51,6 +51,10 @@ cli:
 summarize *ARGS:
     cd tools/obd2_cli && dart run bin/obd2.dart summarize {{ARGS}}
 
+# a session log as a table: just csv FILE --fill -o out.csv
+csv *ARGS:
+    cd tools/obd2_cli && dart run bin/obd2.dart csv {{ARGS}}
+
 # list serial ports that might be an adapter (paired Bluetooth or USB)
 ports:
     cd tools/obd2_cli && dart run bin/obd2.dart ports
