@@ -19,6 +19,12 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       Documents/Hangar18" (does the file arrive, and keep its
       `.obd.jsonl` name?), pinch zoom on a session chart, loading a
       definitions file, and the garage picking the Forester by VIN.
+- [ ] Forester, from the 2026-12-07 drive: `cvt_c` (1017 at 7E1) is
+      refused with "request out of range", and `alt_duty_pct` (10B2) read
+      67 on every sample. Find the real identifiers from a session with
+      "List what the car offers" on, then fix the definitions file. The
+      other ten values answered and looked plausible; grouped requests
+      and GPS worked.
 - [ ] Android release signing and a `release` workflow like Sightings'.
 
 ## Later

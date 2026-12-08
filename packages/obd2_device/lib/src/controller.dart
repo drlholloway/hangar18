@@ -560,7 +560,7 @@ class ObdController {
     await elm.query('01${hexByte(pid)}', decode: (r) {
       final d = decodeLiveData(r.messages, pid);
       answered = d.isNotEmpty;
-      // The engine controller answers first; take the first that decodes.
+      // The engine controller's comes first; take the first that decodes.
       for (final x in d) {
         if (x.values.isNotEmpty) return x.values;
       }

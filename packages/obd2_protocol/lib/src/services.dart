@@ -22,12 +22,33 @@ class LiveData {
 /// Picks the replies to a service 01 or 02 request for [pid] out of
 /// [messages]. Anything else (a late reply to an earlier request, a negative
 /// response) is ignored.
+/// The messages with the lowest ECU address first: on CAN that is the
+/// engine controller (7E8), whichever module happened to answer first.
+/// Replies without an address keep their order.
+List<ObdMessage> _engineFirst(List<ObdMessage> messages) {
+  final sorted = List.of(messages);
+  // A stable sort, so one ECU's messages stay in the order they came.
+  for (var i = 1; i < sorted.length; i++) {
+    final m = sorted[i];
+    var j = i - 1;
+    while (j >= 0 && sorted[j].ecu.compareTo(m.ecu) > 0) {
+      sorted[j + 1] = sorted[j];
+      j--;
+    }
+    sorted[j + 1] = m;
+  }
+  return sorted;
+}
+
+/// Each ECU's answer to one PID, the engine controller's first: several
+/// modules answer some PIDs (the transmission answers 01 with its own,
+/// mostly empty, monitor status), and they do not answer in a fixed order.
 List<LiveData> decodeLiveData(List<ObdMessage> messages, int pid,
     {int service = 0x01}) {
   final out = <LiveData>[];
   // Service 02 replies carry the freeze frame number after the PID.
   final skip = service == 0x02 ? 3 : 2;
-  for (final m in messages) {
+  for (final m in _engineFirst(messages)) {
     final b = m.bytes;
     if (b.length < skip || b[0] != service + 0x40 || b[1] != pid) continue;
     final data = b.sublist(skip);
@@ -41,11 +62,12 @@ List<LiveData> decodeLiveData(List<ObdMessage> messages, int pid,
 /// (`010C0D04`) into its parts, by PID. The reply is one run of
 /// `pid data pid data`, so each PID's length must be known; parsing stops at
 /// the first one that is not in the table or was not asked for. An ECU may
-/// leave out PIDs it does not support. The first ECU to report a PID wins.
+/// leave out PIDs it does not support. The ECU with the lowest address (the
+/// engine controller) that reports a PID wins.
 Map<int, LiveData> decodeMultiLiveData(
     List<ObdMessage> messages, List<int> pids) {
   final out = <int, LiveData>{};
-  for (final m in messages) {
+  for (final m in _engineFirst(messages)) {
     final b = m.bytes;
     if (b.isEmpty || b[0] != 0x41) continue;
     var i = 1;

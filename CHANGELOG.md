@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-07
+
+- Fixed: when two of the car's computers answer the same request, the
+  engine's answer is used whichever arrived first. On the Forester the
+  "monitors not ready" state flickered because the transmission sometimes
+  answered first. `obd2 redecode` corrects old logs.
+
 ## 0.2.0 - 2026-12-07
 
 The first public release, under AGPL-3.0-only.

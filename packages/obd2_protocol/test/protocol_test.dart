@@ -430,6 +430,23 @@ void main() {
     }
   });
 
+  test('the engine controller wins whichever module answers first', () {
+    // 2014 Subaru Forester, PID 01: the transmission (7E9) answers too,
+    // with no monitors of its own, and sometimes gets in first. Both
+    // orders, as logged.
+    const engineFirst = ['7E80641010007E504', '7E906410100040000'];
+    const transmissionFirst = ['7E906410100040000', '7E80641010007E504'];
+    for (final rx in [engineFirst, transmissionFirst]) {
+      final d =
+          decodeLiveData(parseMessages(rx, can: true, headers: true), 0x01);
+      expect(d.map((x) => x.ecu), ['7E8', '7E9'], reason: '$rx');
+      expect(d.first.values['monitors_incomplete'], 'evaporative system');
+      final multi = decodeMultiLiveData(
+          parseMessages(rx, can: true, headers: true), [0x01]);
+      expect(multi[0x01]!.ecu, '7E8');
+    }
+  });
+
   test('trouble codes are described', () {
     expect(describeDtc('P0172'), 'System too rich, bank 1');
     expect(describeDtc('p0302'), 'Cylinder 2 misfire');
