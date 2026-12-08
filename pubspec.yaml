@@ -1,0 +1,12 @@
+name: obd2tech_workspace
+description: Pub workspace root for the OBD2Tech monorepo.
+publish_to: none
+environment:
+  sdk: ^3.6.0
+workspace:
+  - packages/obd2_protocol
+  - packages/obd2_transport
+  - packages/obd2_log
+  - packages/obd2_device
+  - tools/obd2_cli
+  - apps/obd2tech

@@ -1,0 +1,17 @@
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+key.properties
+*.jks
+*.keystore
+dist/
+
+# Session logs hold a VIN and where the car has been driven; keep real ones
+# out of the repo. Test fixtures are synthetic.
+*.obd.jsonl
+!**/test/fixtures/*.obd.jsonl

@@ -1,0 +1,14 @@
+name: obd2_log
+description: The OBD2Tech session log - JSON Lines records, writer, reader, summary and CSV export.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.6.0
+dependencies:
+  meta: ^1.15.0
+  obd2_protocol: ^0.1.0
+  path: ^1.9.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

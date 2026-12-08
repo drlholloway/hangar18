@@ -1,0 +1,12 @@
+name: obd2_protocol
+description: Pure-Dart OBD-II and ELM327 protocol library. Reply parsing, ISO-TP reassembly, PID table and decoders, trouble codes, command policy. No I/O.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.6.0
+dependencies:
+  meta: ^1.15.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
