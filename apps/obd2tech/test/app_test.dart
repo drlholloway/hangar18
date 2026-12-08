@@ -17,6 +17,7 @@ import 'package:obd2tech/app/format.dart';
 import 'package:obd2tech/features/settings/extended_screen.dart';
 import 'package:obd2tech/main.dart';
 import 'package:obd2tech/platform/gps.dart';
+import 'package:obd2tech/services/car_profiles.dart';
 import 'package:obd2tech/services/providers.dart';
 import 'package:obd2tech/services/settings.dart';
 import 'package:obd2tech/widgets/route_map.dart';
@@ -104,6 +105,7 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(780, 1688),
     Map<String, Object> prefs = const {},
+    List<CarProfile> profiles = const [],
   }) async {
     SharedPreferences.setMockInitialValues({'demoMode': true, ...prefs});
     tester.view.physicalSize = size;
@@ -119,6 +121,9 @@ void main() {
             return l;
           }),
           gpsSourceProvider.overrideWithValue(_FakeGps()),
+          // Loading the shipped profiles is real I/O, which the fake clock
+          // never finishes; the profile tests read the files directly.
+          carProfilesProvider.overrideWith((ref) async => profiles),
           logSinkFactoryProvider.overrideWithValue(() async => (sink, null)),
           sessionsProvider.overrideWith((ref) async => <SessionFile>[]),
           sessionsDirProvider.overrideWith(
@@ -353,7 +358,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('"cvt_c"'), findsOneWidget);
+    expect(find.textContaining('"learned_timing_deg"'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('extended-save')));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey('extended-save')));
@@ -363,7 +368,7 @@ void main() {
     );
     expect(
       container.read(extendedPidsProvider).map((x) => x.key),
-      containsAll(['cvt_c', 'learned_timing_deg', 'oil_level_ok']),
+      containsAll(['maf_v', 'learned_timing_deg', 'oil_level_ok']),
     );
     await shot(tester, 'manufacturer_data');
   });
@@ -573,6 +578,56 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await shot(tester, 'chart_extras');
+  });
+
+  testWidgets('a car the app knows gets its defaults on first connecting', (
+    tester,
+  ) async {
+    final sink = await start(
+      tester,
+      profiles: [
+        CarProfile(
+          id: 'demo',
+          name: 'Simulated hatchback',
+          vinPrefix: SimulatedCar.vin.substring(0, 6),
+          definitions: extendedExample,
+          groupRequests: true,
+        ),
+      ],
+      prefs: {
+        'garage': jsonEncode([
+          const Car(
+            id: 'car-1',
+            name: 'My car',
+            vin: SimulatedCar.vin,
+          ).toJson(),
+        ]),
+      },
+    );
+    await pumpUntil(tester, find.text('Demo car'));
+    await tester.tap(find.text('Demo car'));
+    await pumpUntil(tester, find.text('Recording'));
+    final car = ProviderScope.containerOf(
+      tester.element(find.byType(Obd2TechApp)),
+    ).read(settingsProvider).car;
+    expect(car.name, 'Simulated hatchback');
+    expect(car.profile, 'demo');
+    expect(car.groupRequests, isTrue);
+    expect(car.extendedJson, extendedExample);
+    // In place for this very session.
+    final log = SessionLog(sink.records);
+    expect(log.info('car'), 'Simulated hatchback');
+    expect(log.signals.keys, contains('demo_oil_c'));
+
+    await tester.dragUntilVisible(
+      find.byKey(const ValueKey('disconnect')),
+      find.byType(ListView).last,
+      const Offset(0, 200),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('disconnect')));
+    await pumpUntil(tester, find.text('Last session ended'));
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('wide layout uses a navigation rail', (tester) async {

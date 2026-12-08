@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.2.2 - 2026-12-07
+
+- Cars the app knows get their defaults on their own. The first time a
+  2014 Subaru Forester 2.5 connects (recognized by its VIN), its garage
+  entry is given the Forester manufacturer data and grouped requests, and
+  a name if it was still "My car". Your own definitions are left alone,
+  and anything you change afterwards stays changed.
+- Forester definitions: CVT fluid temperature removed (the car's
+  transmission computer refuses that identifier); alternator duty marked
+  unconfirmed. The other ten values were confirmed to answer on the car.
+
 ## 0.2.1 - 2026-12-07
 
 - Fixed: when two of the car's computers answer the same request, the

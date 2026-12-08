@@ -11,6 +11,7 @@ class Car {
     required this.name,
     this.vin = '',
     this.notes = '',
+    this.profile = '',
     this.chartSignals = const [],
     this.excludedPids = const {},
     this.fastOnly = false,
@@ -26,6 +27,11 @@ class Car {
   /// Filled in from the car the first time it is connected, and used to
   /// pick the right entry afterwards. Empty until then.
   final String vin;
+
+  /// The id of the built-in profile whose defaults this car was given, so
+  /// they are applied once and the owner's later changes stand. Empty for
+  /// none.
+  final String profile;
 
   /// Whatever the owner wants to remember: engine, mileage, what is wrong.
   final String notes;
@@ -53,6 +59,7 @@ class Car {
     String? name,
     String? vin,
     String? notes,
+    String? profile,
     List<String>? chartSignals,
     Set<int>? excludedPids,
     bool? fastOnly,
@@ -61,6 +68,7 @@ class Car {
     bool? scanExtended,
   }) => Car(
     id: id,
+    profile: profile ?? this.profile,
     name: name ?? this.name,
     vin: vin ?? this.vin,
     notes: notes ?? this.notes,
@@ -77,6 +85,7 @@ class Car {
     'name': name,
     'vin': vin,
     'notes': notes,
+    'profile': profile,
     'chartSignals': chartSignals,
     'excludedPids': [for (final x in excludedPids) x.toRadixString(16)],
     'fastOnly': fastOnly,
@@ -97,6 +106,7 @@ class Car {
       name: j['name'] is String ? j['name'] as String : 'Car',
       vin: j['vin'] is String ? j['vin'] as String : '',
       notes: j['notes'] is String ? j['notes'] as String : '',
+      profile: j['profile'] is String ? j['profile'] as String : '',
       chartSignals: strings(j['chartSignals']),
       excludedPids: {
         for (final h in strings(j['excludedPids'])) ?int.tryParse(h, radix: 16),

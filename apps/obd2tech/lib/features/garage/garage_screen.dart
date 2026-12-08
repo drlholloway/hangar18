@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../services/car_profiles.dart';
 import '../../services/providers.dart';
 import '../../services/settings.dart';
 
@@ -21,9 +22,13 @@ class GarageScreen extends ConsumerWidget {
     );
     if (result == null) return;
     final notifier = ref.read(settingsProvider.notifier);
+    final profiles = ref.read(carProfilesProvider).value ?? const [];
     if (car == null) {
       final added = await notifier.addCar(name: result.name, vin: result.vin);
-      await notifier.updateCar(added.copyWith(notes: result.notes));
+      final withNotes = added.copyWith(notes: result.notes);
+      await notifier.updateCar(
+        profileFor(profiles, result.vin)?.applyTo(withNotes) ?? withNotes,
+      );
     } else if (result.delete) {
       await notifier.removeCar(car.id);
     } else {
@@ -32,8 +37,13 @@ class GarageScreen extends ConsumerWidget {
           .read(settingsProvider)
           .cars
           .firstWhere((c) => c.id == car.id, orElse: () => car);
+      final edited = now.copyWith(
+        name: result.name,
+        vin: result.vin,
+        notes: result.notes,
+      );
       await notifier.updateCar(
-        now.copyWith(name: result.name, vin: result.vin, notes: result.notes),
+        profileFor(profiles, result.vin)?.applyTo(edited) ?? edited,
       );
     }
   }
@@ -45,10 +55,13 @@ class GarageScreen extends ConsumerWidget {
     final t = Theme.of(context);
     final vin = status.isConnected ? status.vin : null;
     final stranger = vin != null && s.carWithVin(vin) == null;
+    final profiles = ref.watch(carProfilesProvider).value ?? const [];
 
     String about(Car c) {
       final parts = [
         c.vin.isEmpty ? 'VIN not read yet' : c.vin,
+        for (final p in profiles)
+          if (p.id == c.profile) 'defaults for the ${p.name}',
         if (c.extendedJson.trim().isNotEmpty) 'manufacturer data',
         if (c.fastOnly)
           'fast signals only'
@@ -91,7 +104,9 @@ class GarageScreen extends ConsumerWidget {
                   'Each car keeps its own signals to record, request '
                   'grouping, manufacturer data and chart. Settings edits '
                   'the selected car. On connecting, the car whose VIN '
-                  'matches is selected for you.',
+                  'matches is selected for you. A car the app knows (so '
+                  'far the 2014 Subaru Forester 2.5) is given its '
+                  'manufacturer data and settings the first time.',
                   style: t.textTheme.bodySmall,
                 ),
               ),
@@ -104,9 +119,17 @@ class GarageScreen extends ConsumerWidget {
                     subtitle: Text(vin),
                     trailing: FilledButton.tonal(
                       key: const ValueKey('garage-add-connected'),
-                      onPressed: () => ref
-                          .read(settingsProvider.notifier)
-                          .addCar(name: 'Car ${s.cars.length + 1}', vin: vin),
+                      onPressed: () async {
+                        final notifier = ref.read(settingsProvider.notifier);
+                        final added = await notifier.addCar(
+                          name: 'Car ${s.cars.length + 1}',
+                          vin: vin,
+                        );
+                        final profile = profileFor(profiles, vin);
+                        if (profile != null) {
+                          await notifier.updateCar(profile.applyTo(added));
+                        }
+                      },
                       child: const Text('Add it'),
                     ),
                   ),

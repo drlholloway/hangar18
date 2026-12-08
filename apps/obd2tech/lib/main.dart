@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
+import 'services/car_profiles.dart';
 import 'services/providers.dart';
 import 'services/settings.dart';
 
@@ -27,6 +28,8 @@ class _Obd2TechAppState extends ConsumerState<Obd2TechApp> {
     // Keep the long-lived services alive for the life of the app.
     ref.watch(controllerProvider);
     ref.watch(liveDataProvider);
+    // Read early, so they are there when a car first connects.
+    ref.watch(carProfilesProvider);
     return MaterialApp.router(
       title: 'Hangar 18',
       debugShowCheckedModeBanner: false,

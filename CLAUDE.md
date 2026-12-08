@@ -31,9 +31,13 @@ downward.
   setup, wait for the car, snapshot, polling loop, recording.
 - `tools/obd2_cli/` — `obd2`: summarize / csv / redecode a log, list serial
   ports, record from a serial port or the demo car.
-- `apps/obd2tech/assets/cars/` — manufacturer-data definitions per car. The
-  app is being written for a 2014 Subaru Forester 2.5; that file is the
-  one that matters.
+- `apps/obd2tech/assets/cars/` — manufacturer-data definitions per car,
+  and `profiles.json`: which VINs get which defaults (definitions, grouped
+  requests) the first time they connect (`services/car_profiles.dart`).
+  The app is being written for a 2014 Subaru Forester 2.5; that file is
+  the one that matters. When a definition is dropped from a shipped file,
+  list its key under `retired_keys` so saved copies are still recognized
+  as the app's and updated.
 - `packaging/icon/make_icon.py` — draws the icon masters (Pillow).
 - `apps/obd2tech/` — Flutter app (Riverpod, go_router, shared_preferences).
   Holds the links that need plugins: `BleLink` (universal_ble) and

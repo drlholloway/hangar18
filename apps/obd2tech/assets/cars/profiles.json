@@ -1,0 +1,10 @@
+{"profiles": [
+  {"id": "subaru_forester_2014_fb25",
+   "name": "2014 Subaru Forester 2.5",
+   "notes": "Matched by VIN: JF2SJA is the fourth-generation Forester with the 2.5, and E in the tenth place is model year 2014.",
+   "vin_prefix": "JF2SJA",
+   "year_codes": "E",
+   "definitions": "subaru_forester_2014_fb25.json",
+   "group_requests": true,
+   "retired_keys": ["cvt_c"]}
+]}

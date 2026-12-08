@@ -6,7 +6,10 @@ import 'package:obd2_log/obd2_log.dart';
 import 'package:obd2_protocol/obd2_protocol.dart';
 import 'package:obd2tech/app/format.dart';
 import 'package:obd2tech/platform/log_transfer.dart';
+import 'package:obd2_transport/obd2_transport.dart';
+import 'package:obd2tech/services/car_profiles.dart';
 import 'package:obd2tech/services/providers.dart';
+import 'package:obd2tech/services/settings.dart';
 import 'package:obd2tech/widgets/route_map.dart';
 import 'package:obd2tech/widgets/signal_picker.dart';
 import 'package:obd2tech/widgets/stacked_chart.dart';
@@ -315,15 +318,64 @@ void main() {
       ))
         x.key: x,
     };
-    expect(defs.length, 12);
-    expect(defs['cvt_c']!.source, '221017@7E1');
-    expect(defs['cvt_c']!.decode([90]), 40); // A - 50
+    expect(defs.length, 11);
+    // Refused by the car's transmission computer, so no longer shipped.
+    expect(defs.containsKey('cvt_c'), isFalse);
+    expect(defs['learned_timing_deg']!.source, '2210A5@7E0');
     expect(defs['learned_timing_deg']!.decode([124]), -2); // (A - 128) / 2
     expect(defs['target_rpm']!.decode([0x0A, 0x28]), 650); // word / 4
     expect(defs['pedal_pct']!.decode([255]), closeTo(100, 0.01));
     expect(defs['maf_v']!.decode([100]), 2); // A / 50
     expect(defs['oil_level_ok']!.decode([0xFF]), closeTo(1, 0.001));
     expect(defs['oil_level_ok']!.decode([0x00]), 0);
+  });
+
+  test('a known car gets its defaults once, by VIN', () async {
+    final profiles = await CarProfile.parseIndex(
+      File('assets/cars/profiles.json').readAsStringSync(),
+      (f) async => File('assets/cars/$f').readAsStringSync(),
+    );
+    const vin = 'JF2SJAEC0EH000000'; // made up: 2014 Forester 2.5
+    final p = profileFor(profiles, vin)!;
+    expect(p.name, '2014 Subaru Forester 2.5');
+    expect(profileFor(profiles, 'JF2SJAEC0FH000000'), isNull); // 2015
+    expect(profileFor(profiles, 'JF2SJGEC0EH000000'), isNull); // 2.0 turbo
+    expect(profileFor(profiles, SimulatedCar.vin), isNull);
+    expect(profileFor(profiles, ''), isNull);
+
+    // A fresh entry: definitions, grouping and a proper name.
+    final fresh = p.applyTo(const Car(id: 'car-1', name: 'My car', vin: vin));
+    expect(fresh.name, '2014 Subaru Forester 2.5');
+    expect(fresh.groupRequests, isTrue);
+    expect(fresh.profile, p.id);
+    expect(ExtendedPid.parseJson(fresh.extendedJson).length, 11);
+
+    // An older copy of the shipped set is brought up to date...
+    final old = p.applyTo(
+      const Car(
+        id: 'car-1',
+        name: 'Forester',
+        vin: vin,
+        extendedJson:
+            '[{"key": "cvt_c", "did": "1017", "header": "7E1"},'
+            ' {"key": "maf_v", "did": "10A1", "header": "7E0"}]',
+      ),
+    );
+    expect(old.name, 'Forester');
+    expect(old.extendedJson, p.definitions);
+
+    // ...the owner's own definitions are not touched...
+    const mine = '[{"key": "my_value", "did": "1234"}]';
+    final custom = p.applyTo(
+      const Car(id: 'car-1', name: 'x', vin: vin, extendedJson: mine),
+    );
+    expect(custom.extendedJson, mine);
+    expect(custom.groupRequests, isTrue);
+
+    // ...and once applied, later changes stand.
+    final changed = fresh.copyWith(extendedJson: '', groupRequests: false);
+    expect(p.applyTo(changed), same(changed));
+    expect(Car.fromJson(fresh.toJson())!.profile, p.id);
   });
 
   test('unit conversion', () {

@@ -3,7 +3,7 @@ description: "Hangar 18 - log OBD-II data over Bluetooth for later analysis."
 publish_to: 'none'
 resolution: workspace
 
-version: 0.2.1+3
+version: 0.2.2+4
 
 environment:
   sdk: ^3.13.2

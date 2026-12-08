@@ -85,6 +85,12 @@ by the adapter's kind.
   grouping, manufacturer data, chart lanes. Everything else is global. The
   controller reads the VIN before it settles what to record and awaits
   `onVin`, so the matching car's settings apply to that very session.
+- **Known cars carry defaults, applied once.** `profiles.json` maps a VIN
+  prefix and model-year letter to a definitions file and settings. They
+  are copied into the garage entry the first time that VIN is seen and
+  the entry remembers which profile it had, so the owner's later changes
+  are never overwritten. Saved definitions are replaced only when they are
+  an older copy of the profile's own.
 - **Logs leave the phone as files, not over a network.** Android copies
   finished logs to the shared `Documents/Hangar18` through MediaStore (no
   permission); the desktop app imports from a folder the user picks. Sync,

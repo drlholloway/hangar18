@@ -20,6 +20,7 @@ import '../platform/background_recording.dart';
 import '../platform/gps.dart';
 import '../platform/log_transfer.dart';
 import '../platform/ble_link.dart';
+import 'car_profiles.dart';
 import 'settings.dart';
 
 // ------------------------------------------------------------------ link
@@ -124,6 +125,15 @@ final controllerProvider = Provider<ObdController>((ref) {
         s.car.vin.isEmpty &&
         c.status.adapter?.kind != LinkKind.demo) {
       unawaited(notifier.updateCar(s.car.copyWith(vin: vin)));
+    }
+    // A car the app knows gets its defaults the first time it is seen.
+    final car = ref.read(settingsProvider).car;
+    final profile = profileFor(
+      ref.read(carProfilesProvider).value ?? const [],
+      vin,
+    );
+    if (profile != null && car.vin == vin && car.profile != profile.id) {
+      unawaited(notifier.updateCar(profile.applyTo(car)));
     }
     // The providers above catch up on their own; the session needs the
     // answer now, before it decides what to record.
