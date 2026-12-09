@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.3 - 2026-12-08
+
+- The log now notes when the app goes to the background and comes back,
+  and if Android's background service could not be started, so a session
+  that stops early shows what the app was doing at the time.
+
 ## 0.2.2 - 2026-12-07
 
 - Cars the app knows get their defaults on their own. The first time a

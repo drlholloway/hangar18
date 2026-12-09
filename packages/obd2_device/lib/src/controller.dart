@@ -166,6 +166,11 @@ class ObdController {
   }
 
   /// Adds a marker to the log at the current moment.
+  /// Records something the app noticed about itself (it went to the
+  /// background, a service did not start) so a log explains its own gaps.
+  /// Does nothing when no session is recording.
+  void addEvent(String text) => _event(text);
+
   void addNote(String text) {
     final t = text.trim();
     if (t.isEmpty || _sink == null) return;

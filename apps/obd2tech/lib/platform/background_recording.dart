@@ -10,15 +10,19 @@ const _channel = MethodChannel('obd2tech/recording');
 /// desktop apps are not suspended. [location] says the session also records
 /// GPS, which Android allows in the background only for a service that
 /// declares it.
-Future<void> backgroundRecording(bool on, {bool location = false}) async {
-  if (!Platform.isAndroid) return;
+/// Returns why the service could not be started, or null.
+Future<String?> backgroundRecording(bool on, {bool location = false}) async {
+  if (!Platform.isAndroid) return null;
   try {
     await _channel.invokeMethod<void>(on ? 'start' : 'stop', {
       'location': location,
     });
-  } on PlatformException {
-    // Recording still works in the foreground; nothing useful to report.
+    return null;
+  } on PlatformException catch (e) {
+    // Recording still works in the foreground.
+    return e.message ?? e.code;
   } on MissingPluginException {
     // Widget tests.
+    return null;
   }
 }

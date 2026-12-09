@@ -430,7 +430,13 @@ class ConnectionService {
     // connecting never asks for it.
     final gps = ref.read(gpsSourceProvider);
     final withGps = ref.read(settingsProvider).recordGps && await gps.allowed();
-    unawaited(backgroundRecording(true, location: withGps));
+    unawaited(
+      backgroundRecording(true, location: withGps).then((failure) {
+        if (failure != null) {
+          controller.addEvent('background service did not start: $failure');
+        }
+      }),
+    );
     unawaited(_gpsSub?.cancel());
     _gpsSub = withGps
         ? gps.fixes().listen(

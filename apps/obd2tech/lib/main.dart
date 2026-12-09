@@ -22,6 +22,32 @@ class Obd2TechApp extends ConsumerStatefulWidget {
 class _Obd2TechAppState extends ConsumerState<Obd2TechApp> {
   final _router = buildRouter();
 
+  // Written into the session, so a log that stops shows whether the app
+  // was in front at the time.
+  late final _lifecycle = AppLifecycleListener(
+    onStateChange: (state) {
+      final text = switch (state) {
+        AppLifecycleState.resumed => 'app in front',
+        AppLifecycleState.paused => 'app in the background',
+        AppLifecycleState.detached => 'app closing',
+        _ => null,
+      };
+      if (text != null) ref.read(controllerProvider).addEvent(text);
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
