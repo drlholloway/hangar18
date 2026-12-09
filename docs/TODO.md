@@ -11,7 +11,13 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
 - [ ] Polling one PID per request gave each fast signal under one sample
       a second on that run (821 samples in 16 minutes). Try "Several
       values per request" and a shorter signal list.
-- [ ] Confirm on a phone that recording carries on with the screen off.
+- [x] Recording carries on with the screen off and another app in front:
+  confirmed on the Forester over classic Bluetooth (26 minutes, no gaps,
+  2026-12-08).
+- [ ] Bluetooth LE to the Veepeak: the one session that used it lost the
+  link after 4:17 and the owner reported it stopping in the background.
+  Cause unknown. Needs a 0.2.3 log (it records background/foreground)
+  taken over LE.
       The foreground service (`RecordingService.kt`) is written and builds
       but has never run on a device. Once it is confirmed, the "keep the
       screen on" setting can default to off.
@@ -41,7 +47,8 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       (`extended_dids_7E0` / `_7E1` and the `22xxxx` lines) to work out
       identifiers nobody has published; about 87 of the engine's 129 are
       unnamed.
-- [ ] Confirm GPS keeps arriving with the screen off on Android.
+- [x] GPS keeps arriving with the screen off on Android: 308 fixes at
+  a steady 5 s over the same drive.
 - [ ] Linux, iOS and Windows targets. BLE works through the same plugin;
       classic Bluetooth is a serial port on Linux and unavailable on iOS.
 - [ ] Manufacturer data on a 29-bit car, and the start-of-session scan

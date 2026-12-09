@@ -157,13 +157,14 @@ Verified only against simulations so far:
 - Parsing of the reply formats in the tests: CAN 11 and 29 bit, single and
   multi-frame, headers on and off, ISO 9141 / J1850 style lines.
 
-Verified on the car (2026-12-07, Veepeak classic Bluetooth, Android, 2014
-Forester): `AndroidClassicLink`, adapter setup, the snapshot and one-PID
-polling, with no link errors over 16 minutes.
+Verified on the car (2026-12-07 and 08, Veepeak classic Bluetooth, Android,
+2014 Forester): `AndroidClassicLink`, adapter setup, the snapshot, polling
+one PID and several per request, manufacturer reads, GPS, car defaults by
+VIN, and `RecordingService`: 26 minutes with the screen off and another
+app playing music, no gaps and no link errors.
 
 **Not yet verified on hardware:** the Android copy to Documents (the file
-name surviving MediaStore in particular), 29-bit addressing, `BleLink`,
-`RecordingService` (screen-off recording), GPS, grouped requests and
-manufacturer reads against a real car, clearing codes on a real car, and
-everything about a real adapter's timing and quirks. The first real-car run
-is the top item in `docs/TODO.md`; expect to adjust setup and timeouts.
+name surviving MediaStore in particular), 29-bit addressing, and clearing
+codes on a real car. `BleLink` connected to the Veepeak and recorded for
+four minutes, then lost the link; whether it survives the background is
+open (see `docs/TODO.md`).
