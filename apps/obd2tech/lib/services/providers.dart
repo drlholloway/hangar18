@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -293,10 +294,15 @@ final sessionsDirProvider = FutureProvider<Directory>((ref) async {
 });
 
 class SessionFile {
-  SessionFile(this.file, this.bytes, this.modified);
+  SessionFile(this.file, this.bytes, this.modified, {this.car, this.vin});
   final File file;
   final int bytes;
   final DateTime modified;
+
+  /// The garage name the log was recorded under (logs since 0.2.0), and
+  /// the VIN the car reported; null when the log has neither.
+  final String? car;
+  final String? vin;
 
   String get name => p.basename(file.path);
 
@@ -311,13 +317,58 @@ class SessionFile {
 }
 
 /// Saved logs, newest first.
+/// Which car a log is from: its `car` and `vin` info records, which are
+/// written in the first seconds of a session, so only the head of the
+/// file is read.
+Future<(String?, String?)> _carOf(File f) async {
+  try {
+    final head = await f
+        .openRead(0, 48 * 1024)
+        .transform(const Utf8Decoder(allowMalformed: true))
+        .join();
+    return sessionCar(head);
+  } on FileSystemException {
+    return (null, null);
+  }
+}
+
+/// The `car` and `vin` info values in [text], the start of a session log.
+(String?, String?) sessionCar(String text) {
+  String? car, vin;
+  for (final line in const LineSplitter().convert(text)) {
+    if (!line.contains('"t":"info"')) continue;
+    try {
+      final r = jsonDecode(line);
+      if (r is! Map || r['value'] is! String) continue;
+      if (r['key'] == 'car') car = r['value'] as String;
+      if (r['key'] == 'vin') vin = r['value'] as String;
+    } on FormatException {
+      // The last line of the head is usually cut short.
+    }
+    if (car != null && vin != null) break;
+  }
+  return (car, vin);
+}
+
+/// The car the sessions list is narrowed to, or null for all of them.
+class SessionCarFilter extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void show(String? car) => state = car;
+}
+
+final sessionCarFilterProvider = NotifierProvider<SessionCarFilter, String?>(
+  SessionCarFilter.new,
+);
+
 final sessionsProvider = FutureProvider<List<SessionFile>>((ref) async {
   final dir = await ref.watch(sessionsDirProvider.future);
   final out = <SessionFile>[];
   await for (final e in dir.list()) {
     if (e is File && e.path.endsWith(logFileSuffix)) {
       final st = await e.stat();
-      out.add(SessionFile(e, st.size, st.modified));
+      final (car, vin) = await _carOf(e);
+      out.add(SessionFile(e, st.size, st.modified, car: car, vin: vin));
     }
   }
   out.sort((a, b) => b.name.compareTo(a.name));

@@ -147,7 +147,8 @@ void main() {
   testWidgets('connect to the demo car, watch, mark a moment, stop', (
     tester,
   ) async {
-    final sink = await start(tester);
+    // One value per request, which is what this walk-through looks at.
+    final sink = await start(tester, prefs: {'groupRequests': false});
 
     // The adapter list scans on its own.
     await pumpUntil(tester, find.text('Demo car'));
@@ -394,7 +395,7 @@ void main() {
     // A setting made now belongs to the first car.
     final notifier = container.read(settingsProvider.notifier);
     await notifier.set(
-      container.read(settingsProvider).copyWith(groupRequests: true),
+      container.read(settingsProvider).copyWith(groupRequests: false),
     );
 
     await tester.tap(find.byKey(const ValueKey('garage-add')));
@@ -409,14 +410,14 @@ void main() {
     expect(s.car.name, 'Forester');
     expect(s.car.notes, '2.5, CVT');
     // The new car starts with its own settings.
-    expect(s.groupRequests, isFalse);
+    expect(s.groupRequests, isTrue);
     await shot(tester, 'garage');
 
     await tester.tap(find.text('My car'));
     await tester.pump(const Duration(milliseconds: 300));
     s = container.read(settingsProvider);
     expect(s.car.name, 'My car');
-    expect(s.groupRequests, isTrue);
+    expect(s.groupRequests, isFalse);
 
     await tester.tap(find.byKey(const ValueKey('car-edit-car-2')));
     await pumpUntil(tester, find.byKey(const ValueKey('car-delete')));

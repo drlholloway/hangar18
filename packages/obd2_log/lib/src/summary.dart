@@ -290,7 +290,8 @@ class SessionSummary {
         b.writeln('  ${c.key}  ${k.key.padRight(9)} '
             '${c.value.ecu.isEmpty ? '' : 'ECU ${c.value.ecu}, '}'
             'first read at ${formatClock(c.value.ms)}');
-        final meaning = describeDtc(c.key);
+        final vin = info['vin'];
+        final meaning = describeDtc(c.key, vin: vin is String ? vin : null);
         if (meaning != null) b.writeln('         $meaning');
       }
     }

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 0.2.4 - 2026-12-08
+
+- **Android: this release is signed with a new, permanent key.** Earlier
+  copies cannot be updated in place: copy your logs off the phone
+  (Settings → Logs → copy all to Documents), uninstall, then install this
+  one. Later releases update normally.
+- Sessions list shows which car each log is from, and can be narrowed to
+  one car when there is more than one.
+- Subaru's own trouble codes (P1xxx) are described when the VIN says the
+  car is a Subaru.
+- "Several values per request" is now on for new cars. It still falls
+  back by itself on a car that does not answer grouped requests. Cars
+  already in the garage keep what they had.
+- "Keep the screen on while connected" is now off on a new install:
+  recording with the screen off is confirmed on Android.
+- An adapter that shows up on both kinds of Bluetooth lists its Classic
+  entry first; the other entry says to try Classic first.
+- Releases are built by GitHub: the Android APK and, new, a macOS zip.
+
 ## 0.2.3 - 2026-12-08
 
 - The log now notes when the app goes to the background and comes back,

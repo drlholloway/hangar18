@@ -20,53 +20,91 @@ class SessionsScreen extends ConsumerWidget {
         : null;
     final t = Theme.of(context);
     final from = ref.watch(settingsProvider.select((s) => s.importFolder));
+    // Older logs have no car name; the VIN finds it in the garage.
+    final garage = ref.watch(settingsProvider);
+    String? carOf(SessionFile f) =>
+        f.car ?? (f.vin == null ? null : garage.carWithVin(f.vin!)?.name);
+    final wanted = ref.watch(sessionCarFilterProvider);
     final list = sessions.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('Could not list sessions: $e')),
-      data: (list) => list.isEmpty
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No sessions yet. Every connection is recorded from the '
-                  'first command to the last, and saved here.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: () async => ref.invalidate(sessionsProvider),
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const Divider(),
-                itemBuilder: (context, i) {
-                  final s = list[i];
-                  final live = s.file.path == recording;
-                  return ListTile(
-                    leading: Icon(
-                      live
-                          ? Icons.fiber_manual_record
-                          : Icons.description_outlined,
-                      color: live ? t.colorScheme.error : null,
-                    ),
-                    title: Text(formatDateTime(s.started)),
-                    subtitle: Text(
-                      live
-                          ? 'Recording now'
-                          : '${formatBytes(s.bytes)} · ${s.name}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.go(
-                      Uri(
-                        path: '/sessions/view',
-                        queryParameters: {'path': s.file.path},
-                      ).toString(),
-                    ),
-                  );
-                },
+      data: (all) {
+        if (all.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'No sessions yet. Every connection is recorded from the '
+                'first command to the last, and saved here.',
+                textAlign: TextAlign.center,
               ),
             ),
+          );
+        }
+        final cars = {for (final f in all) ?carOf(f)}.toList()..sort();
+        // A car that no longer has logs cannot stay selected.
+        final only = cars.contains(wanted) ? wanted : null;
+        final list = [
+          for (final f in all)
+            if (only == null || carOf(f) == only) f,
+        ];
+        final rows = RefreshIndicator(
+          onRefresh: () async => ref.invalidate(sessionsProvider),
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            itemCount: list.length,
+            separatorBuilder: (_, _) => const Divider(),
+            itemBuilder: (context, i) {
+              final s = list[i];
+              final live = s.file.path == recording;
+              return ListTile(
+                leading: Icon(
+                  live ? Icons.fiber_manual_record : Icons.description_outlined,
+                  color: live ? t.colorScheme.error : null,
+                ),
+                title: Text(formatDateTime(s.started)),
+                subtitle: Text(
+                  live
+                      ? 'Recording now'
+                      : [?carOf(s), formatBytes(s.bytes), s.name].join(' · '),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go(
+                  Uri(
+                    path: '/sessions/view',
+                    queryParameters: {'path': s.file.path},
+                  ).toString(),
+                ),
+              );
+            },
+          ),
+        );
+        if (cars.length < 2) return rows;
+        return Column(
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              child: Row(
+                children: [
+                  for (final c in [null, ...cars])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        key: ValueKey('sessions-car-${c ?? 'all'}'),
+                        label: Text(c ?? 'All cars'),
+                        selected: c == only,
+                        onSelected: (_) =>
+                            ref.read(sessionCarFilterProvider.notifier).show(c),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(child: rows),
+          ],
+        );
+      },
     );
     if (from.isEmpty) return list;
     return Column(

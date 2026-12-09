@@ -101,5 +101,6 @@ String formatDateTime(DateTime t) {
 }
 
 /// What a trouble code means, in plain language: the specific
-/// description for a generic code, otherwise the family it belongs to.
-String? dtcHint(String code) => describeDtc(code);
+/// description for a generic code or one of the maker's own (known from
+/// [vin]), otherwise the family it belongs to.
+String? dtcHint(String code, {String? vin}) => describeDtc(code, vin: vin);

@@ -60,8 +60,9 @@ class SettingsScreen extends ConsumerWidget {
         SwitchListTile(
           title: const Text('Keep the screen on while connected'),
           subtitle: const Text(
-            'Recording stops if the phone suspends the app, so leave this on '
-            'for a drive.',
+            'Not needed to record: on Android a session carries on with '
+            'the screen off or another app in front. Turn it on to watch '
+            'the live values on a drive.',
           ),
           value: s.keepAwake,
           onChanged: (v) => set(s.copyWith(keepAwake: v)),

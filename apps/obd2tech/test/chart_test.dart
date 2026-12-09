@@ -378,6 +378,18 @@ void main() {
     expect(Car.fromJson(fresh.toJson())!.profile, p.id);
   });
 
+  test('which car a log is from, read from its first lines', () {
+    const head =
+        '{"t":"header","format":1}\n'
+        '{"t":"info","ms":5,"key":"supported_pids","value":["0C"]}\n'
+        '{"t":"info","ms":9,"key":"vin","value":"JF2SJAEC0EH000000"}\n'
+        '{"t":"info","ms":9,"key":"car","value":"Forester"}\n'
+        '{"t":"q","ms":12,"tx":"010C","rx":["7E8'; // cut off mid-line
+    expect(sessionCar(head), ('Forester', 'JF2SJAEC0EH000000'));
+    expect(sessionCar('{"t":"header","format":1}\n'), (null, null));
+    expect(sessionCar(''), (null, null));
+  });
+
   test('unit conversion', () {
     expect(convertValue('speed_kmh', 100, us: true).unit, 'mph');
     expect(convertValue('speed_kmh', 100, us: true).value, closeTo(62.1, 0.1));

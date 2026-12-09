@@ -65,10 +65,10 @@ class SignalsScreen extends ConsumerWidget {
                 title: const Text('Several values per request'),
                 subtitle: const Text(
                   'Asks for up to six fast signals at once, for several '
-                  'times the sample rate. CAN cars only, and not every car '
-                  'or adapter allows it; if yours does not, recording goes '
-                  'back to one at a time and says so in the log. Applies '
-                  'from the next session.',
+                  'times the sample rate. On by default. CAN cars only, and '
+                  'not every car or adapter allows it; if yours does not, '
+                  'recording goes back to one at a time by itself and says '
+                  'so in the log. Applies from the next session.',
                 ),
                 value: s.groupRequests,
                 onChanged: (v) => set(s.copyWith(groupRequests: v)),

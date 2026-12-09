@@ -462,6 +462,18 @@ void main() {
     expect(describeDtc('C1201'), 'Chassis, manufacturer specific');
     expect(describeDtc('B0001'), 'Body');
     expect(describeDtc('nonsense'), isNull);
+    // A maker's own codes, when the VIN says whose car it is.
+    expect(
+      describeDtc('P1443', vin: 'JF2SJAEC0EH000000'),
+      'Evaporative vent control solenoid not working (Subaru)',
+    );
+    expect(describeDtc('p1160', vin: '4S4BRBCC0B3000000'), contains('spring'));
+    expect(
+      describeDtc('P1443', vin: '1HGCM82633A000000'),
+      'Powertrain, manufacturer specific',
+    );
+    expect(describeDtc('P1234', vin: 'JF2SJAEC0EH000000'), contains('manufac'));
+    expect(describeDtc('P0172', vin: 'JF2SJAEC0EH000000'), contains('rich'));
     expect(dtcDescriptionCount, greaterThan(500));
   });
 

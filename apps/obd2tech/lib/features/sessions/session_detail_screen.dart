@@ -239,7 +239,10 @@ class _Body extends ConsumerWidget {
           ),
         ]),
         section('Trouble codes', [
-          DtcList(codes: {for (final e in s.dtcs.entries) e.key: e.value.keys}),
+          DtcList(
+            vin: s.info['vin'] is String ? s.info['vin'] as String : null,
+            codes: {for (final e in s.dtcs.entries) e.key: e.value.keys},
+          ),
           for (final f in s.freezeFrames.entries)
             Text(
               'Freeze frame for ${f.key}: '

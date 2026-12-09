@@ -1,0 +1,123 @@
+name: release
+# Tag a commit `vX.Y.Z` (matching apps/obd2tech/pubspec.yaml) to build the
+# Android APK and the macOS zip and attach them to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Read-only, except the publish job, which creates the release.
+permissions:
+  contents: read
+
+# The Flutter that pubspec.lock was written with, since Flutter itself fixes
+# some package versions. After upgrading Flutter on the dev machine: run
+# `flutter pub get`, commit pubspec.lock, and put the new version here and
+# in test.yml.
+env:
+  FLUTTER_VERSION: 3.47.2
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: echo "version=$(grep '^version:' apps/obd2tech/pubspec.yaml | awk '{print $2}' | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+      - name: release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "ANDROID_KEYSTORE_BASE64 secret missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > apps/obd2tech/android/app/hangar18-release.jks
+          cat > apps/obd2tech/android/key.properties <<EOF
+          storeFile=hangar18-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+      - run: cd apps/obd2tech && flutter build apk --release
+      - run: cp apps/obd2tech/build/app/outputs/flutter-apk/app-release.apk hangar18-${{ needs.version.outputs.version }}-android.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: hangar18-*-android.apk
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get --enforce-lockfile
+      - run: cd apps/obd2tech && flutter build macos --release
+      - name: sign (ad hoc) and zip
+        run: |
+          APP=$(ls -d apps/obd2tech/build/macos/Build/Products/Release/*.app | head -1)
+          codesign --force --deep --preserve-metadata=entitlements --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          ditto -c -k --keepParent "$APP" hangar18-${{ needs.version.outputs.version }}-macos.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: hangar18-*-macos.zip
+
+  publish:
+    needs: [version, android, macos]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -la dist
+      - name: release notes from CHANGELOG
+        run: |
+          V="${{ needs.version.outputs.version }}"
+          # Section for this version: from "## V" up to the next "## " heading.
+          awk -v v="$V" '
+            $0 ~ "^## "v"( |$)" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "_No changelog entry for $V._" > notes.md; fi
+          cat >> notes.md <<'EOF'
+
+          ---
+          **Android**: download the APK on the phone and open it (allow installs from the browser once). Releases up to 0.2.3 were signed with a different key: copy your logs off the phone, uninstall that copy, then install this one.
+
+          **macOS** (Apple silicon and Intel): unzip and open the app. The build is not notarized, so on first launch macOS will refuse; open System Settings → Privacy & Security and click **Open Anyway**.
+
+          Full history: [CHANGELOG.md](https://github.com/drlholloway/hangar18/blob/main/CHANGELOG.md) · Help: [Wiki](https://github.com/drlholloway/hangar18/wiki)
+          EOF
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: Hangar 18 ${{ needs.version.outputs.version }}
+          body_path: notes.md
+          files: dist/*

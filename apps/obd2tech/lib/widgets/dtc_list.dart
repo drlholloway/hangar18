@@ -5,7 +5,10 @@ import '../app/theme.dart';
 
 /// Trouble codes with their list (stored, pending, permanent) and a hint.
 class DtcList extends StatelessWidget {
-  const DtcList({super.key, required this.codes});
+  const DtcList({super.key, required this.codes, this.vin});
+
+  /// The car's VIN, for the maker's own codes.
+  final String? vin;
 
   /// kind -> codes; a kind that is absent was not read.
   final Map<String, Iterable<String>> codes;
@@ -16,7 +19,7 @@ class DtcList extends StatelessWidget {
     final rows = <Widget>[];
     for (final e in codes.entries) {
       for (final c in e.value) {
-        final hint = dtcHint(c);
+        final hint = dtcHint(c, vin: vin);
         rows.add(
           ListTile(
             dense: true,

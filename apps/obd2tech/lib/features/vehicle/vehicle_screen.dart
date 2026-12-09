@@ -56,6 +56,19 @@ class _AdapterPickerState extends ConsumerState<_AdapterPicker> {
         : 'Bluetooth LE adapters appear on their own. A classic Bluetooth '
               'adapter must be paired in System Settings first; it is then '
               'listed here as a serial port.';
+    // Many adapters answer on both kinds of Bluetooth. Classic is the one
+    // that has held a connection for a whole drive, so it goes first and
+    // the other entry says so.
+    final classicNames = {
+      for (final a in scan.adapters)
+        if (a.kind == LinkKind.classic) a.name.toLowerCase(),
+    };
+    bool fallback(AdapterInfo a) =>
+        a.kind == LinkKind.ble && classicNames.contains(a.name.toLowerCase());
+    final adapters = [
+      ...scan.adapters.where((a) => !fallback(a)),
+      ...scan.adapters.where(fallback),
+    ];
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -105,7 +118,7 @@ class _AdapterPickerState extends ConsumerState<_AdapterPicker> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              for (final (i, a) in scan.adapters.indexed) ...[
+              for (final (i, a) in adapters.indexed) ...[
                 if (i > 0) const Divider(),
                 ListTile(
                   key: ValueKey('adapter-${a.kind.name}-${a.id}'),
@@ -118,6 +131,7 @@ class _AdapterPickerState extends ConsumerState<_AdapterPicker> {
                   subtitle: Text(
                     [
                       a.kind.label,
+                      if (fallback(a)) 'try the Classic entry first',
                       if (a.rssi != null) '${a.rssi} dBm',
                       if (a.kind == LinkKind.serial) a.id,
                     ].join(' · '),
@@ -280,6 +294,7 @@ class _Connected extends ConsumerWidget {
               ),
             ),
           DtcList(
+            vin: s.vin,
             codes: {
               for (final k in DtcKind.values)
                 if (s.dtcs[k] != null) k.name: s.dtcs[k]!,

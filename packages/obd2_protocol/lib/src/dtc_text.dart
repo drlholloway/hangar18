@@ -4,9 +4,25 @@
 /// different makes, so they get only their family.
 library;
 
+import 'dtc_text_subaru.dart';
+
 /// What [code] means: the specific description when the code is a generic
-/// one this table knows, otherwise its family, otherwise null.
-String? describeDtc(String code) => dtcDescription(code) ?? dtcFamily(code);
+/// one this table knows, or one of the maker's own when [vin] says whose
+/// car it is and the app has that maker's list; otherwise its family,
+/// otherwise null.
+String? describeDtc(String code, {String? vin}) =>
+    dtcDescription(code) ?? makerDtcDescription(code, vin) ?? dtcFamily(code);
+
+/// The maker's own meaning of [code] on the car with [vin], marked with
+/// the maker's name, or null. Only Subaru so far.
+String? makerDtcDescription(String code, String? vin) {
+  if (vin == null || vin.length < 3) return null;
+  // Subaru's world manufacturer identifiers: Japan and Indiana.
+  const subaru = {'JF1', 'JF2', 'JF3', '4S3', '4S4'};
+  if (!subaru.contains(vin.substring(0, 3).toUpperCase())) return null;
+  final text = subaruDtcs[code.toUpperCase()];
+  return text == null ? null : '$text (Subaru)';
+}
 
 /// The specific description of a generic code, or null.
 String? dtcDescription(String code) => _table[code.toUpperCase()];

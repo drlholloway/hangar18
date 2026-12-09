@@ -143,6 +143,11 @@ exception to the usual PolyForm Shield): `LICENSE` is the unmodified text,
 current ones are BSD, MIT or Apache licensed.
 
 Releases: bump `version` in `apps/obd2tech/pubspec.yaml`, date the
-changelog section, tag `vX.Y.Z`, build the APK here and attach it with
-`gh release create`. The APK is signed with this Mac's debug key until
-release signing is set up, so it only updates copies that this Mac built.
+changelog section, commit, tag `vX.Y.Z` and push the tag.
+`.github/workflows/release.yml` builds the signed APK and the macOS zip
+and publishes the release with that version's changelog section as notes.
+The Android signing key lives outside the repo in `~/.config/hangar18/`
+(keystore and `key.properties`; `apps/obd2tech/android/key.properties` is
+a gitignored copy) and in the repository's `ANDROID_*` secrets. Losing it
+means no more in-place updates, so never regenerate it. Without
+`key.properties` a release build falls back to the debug key.
