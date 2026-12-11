@@ -16,7 +16,7 @@ dependencies:
   obd2_protocol: ^0.1.0
   obd2_transport: ^0.1.0
   flutter_riverpod: ^3.4.3
-  go_router: ^18.0.1
+  go_router: ^18.2.0
   package_info_plus: ^10.2.1
   path: ^1.9.0
   path_provider: ^2.1.0
