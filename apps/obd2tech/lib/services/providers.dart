@@ -133,8 +133,11 @@ final controllerProvider = Provider<ObdController>((ref) {
       ref.read(carProfilesProvider).value ?? const [],
       vin,
     );
-    if (profile != null && car.vin == vin && car.profile != profile.id) {
-      unawaited(notifier.updateCar(profile.applyTo(car)));
+    final updated = profile != null && car.vin == vin
+        ? profile.applyTo(car)
+        : car;
+    if (!identical(updated, car)) {
+      unawaited(notifier.updateCar(updated));
     }
     // The providers above catch up on their own; the session needs the
     // answer now, before it decides what to record.

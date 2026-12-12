@@ -19,12 +19,15 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       Documents/Hangar18" (does the file arrive, and keep its
       `.obd.jsonl` name?), pinch zoom on a session chart, and loading a
       definitions file.
-- [ ] Forester, from the 2026-12-07 drive: `cvt_c` (1017 at 7E1) is
-      refused with "request out of range", and `alt_duty_pct` (10B2) read
-      67 on every sample. Find the real identifiers from a session with
-      "List what the car offers" on, then fix the definitions file. The
-      other ten values answered and looked plausible; grouped requests
-      and GPS worked.
+- [ ] Forester: confirm `cvt_c` (10D2 at 7E1, A - 50) on a cold start: it
+      should start near ambient and lag the coolant. The 2026-12-11 log
+      holds the scan (112 engine and 61 transmission identifiers, one raw
+      reading each) for working out more. Engine 10DE read the same byte
+      as 10D2, and 10DF the same as 1134.
+- [ ] One oil-level reading of "low" for about ten seconds while braking
+      (2026-12-11, 25:54). Watch whether it repeats.
+- [ ] One return to the foreground was not logged (2026-12-09: two
+      "app in the background" in a row).
 
 ## Later
 

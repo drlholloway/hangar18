@@ -35,9 +35,10 @@ downward.
   and `profiles.json`: which VINs get which defaults (definitions, grouped
   requests) the first time they connect (`services/car_profiles.dart`).
   The app is being written for a 2014 Subaru Forester 2.5; that file is
-  the one that matters. When a definition is dropped from a shipped file,
-  list its key under `retired_keys` so saved copies are still recognized
-  as the app's and updated.
+  the one that matters. When a shipped file changes, raise the profile's
+  `revision` so cars that already have it get the new set, and list any
+  dropped key under `retired_keys` so saved copies are still recognized
+  as the app's.
 - `packaging/icon/make_icon.py` — draws the icon masters (Pillow).
 - `apps/obd2tech/` — Flutter app (Riverpod, go_router, shared_preferences).
   Holds the links that need plugins: `BleLink` (universal_ble) and

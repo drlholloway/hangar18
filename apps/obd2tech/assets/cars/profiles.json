@@ -6,5 +6,6 @@
    "year_codes": "E",
    "definitions": "subaru_forester_2014_fb25.json",
    "group_requests": true,
-   "retired_keys": ["cvt_c"]}
+   "revision": 2,
+   "retired_keys": ["alt_duty_pct"]}
 ]}

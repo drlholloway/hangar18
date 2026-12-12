@@ -1,6 +1,8 @@
 {"car": "Subaru Forester 2014-2018, 2.5 (FB25), CVT",
- "notes": "Engine values are Subaru extended OBD-II (service 22) identifiers with scaling as published by the Subaru Diesel Crew. All eleven answered on a 2014 Forester 2.5 CVT in December 2026 and ten looked plausible; alternator duty read 67 on every sample and is probably something else. CVT fluid temperature is not here: the identifier owners publish (1017 at 7E1) is refused by this car's transmission computer.",
+ "notes": "Engine values are Subaru extended OBD-II (service 22) identifiers with scaling as published by the Subaru Diesel Crew; all ten answered and looked plausible on a 2014 Forester 2.5 CVT in December 2026. CVT fluid temperature is identifier 10D2 on the transmission computer, which that car lists and other Subaru CVT owners report; it read 63 °C beside 61 °C coolant on a warm restart, but has not yet been watched through a warm-up. The identifier usually published for it (1017) is refused by this car. Alternator duty (10B2) was dropped: it never moved from 66 to 68.",
  "pids": [
+  {"key": "cvt_c", "label": "CVT fluid temperature", "unit": "°C",
+   "header": "7E1", "did": "10D2", "add": -50, "decimals": 0},
   {"key": "learned_timing_deg", "label": "Learned ignition timing (knock)", "unit": "°",
    "header": "7E0", "did": "10A5", "scale": 0.5, "add": -64},
   {"key": "inj_pw_ms", "label": "Injector 1 pulse width", "unit": "ms",
@@ -15,8 +17,6 @@
    "header": "7E0", "did": "10B5", "add": -50, "decimals": 0},
   {"key": "target_rpm", "label": "Target idle speed", "unit": "rpm",
    "header": "7E0", "did": "1121", "length": 2, "scale": 0.25, "decimals": 0},
-  {"key": "alt_duty_pct", "label": "Alternator duty (unconfirmed)", "unit": "%",
-   "header": "7E0", "did": "10B2", "decimals": 0},
   {"key": "batt_a", "label": "Battery current", "unit": "A",
    "header": "7E0", "did": "1135", "add": -128, "decimals": 0},
   {"key": "batt_c", "label": "Battery temperature", "unit": "°C",

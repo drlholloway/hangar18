@@ -319,8 +319,11 @@ void main() {
         x.key: x,
     };
     expect(defs.length, 11);
-    // Refused by the car's transmission computer, so no longer shipped.
-    expect(defs.containsKey('cvt_c'), isFalse);
+    // The car answered 7E9046210D271 beside 61 °C coolant: 0x71 - 50.
+    expect(defs['cvt_c']!.source, '2210D2@7E1');
+    expect(defs['cvt_c']!.decode([0x71]), 63);
+    // Never moved on the car, so no longer shipped.
+    expect(defs.containsKey('alt_duty_pct'), isFalse);
     expect(defs['learned_timing_deg']!.source, '2210A5@7E0');
     expect(defs['learned_timing_deg']!.decode([124]), -2); // (A - 128) / 2
     expect(defs['target_rpm']!.decode([0x0A, 0x28]), 650); // word / 4
@@ -363,6 +366,30 @@ void main() {
     );
     expect(old.name, 'Forester');
     expect(old.extendedJson, p.definitions);
+
+    // ...and so is a car that had an earlier revision of the profile,
+    // without touching what the owner has set since.
+    final earlier = p.applyTo(
+      Car(
+        id: 'car-1',
+        name: 'Forester',
+        vin: vin,
+        profile: p.id,
+        profileRevision: 1,
+        groupRequests: false,
+        extendedJson:
+            '[{"key": "alt_duty_pct", "did": "10B2", "header": "7E0"}]',
+      ),
+    );
+    expect(earlier.extendedJson, p.definitions);
+    expect(earlier.profileRevision, p.revision);
+    expect(earlier.groupRequests, isFalse);
+    expect(earlier.name, 'Forester');
+    // A car saved before revisions existed counts as revision 1.
+    expect(
+      Car.fromJson({'id': 'c', 'name': 'n', 'profile': p.id})!.profileRevision,
+      1,
+    );
 
     // ...the owner's own definitions are not touched...
     const mine = '[{"key": "my_value", "did": "1234"}]';

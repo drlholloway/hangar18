@@ -18,6 +18,7 @@ class CarProfile {
     this.yearCodes = '',
     this.definitions = '',
     this.groupRequests = false,
+    this.revision = 1,
     this.retiredKeys = const {},
   });
 
@@ -37,6 +38,10 @@ class CarProfile {
   /// Asking for several values per request is known to work on this car.
   final bool groupRequests;
 
+  /// Goes up when [definitions] change, so cars that already have this
+  /// profile get the new set.
+  final int revision;
+
   /// Keys earlier versions of [definitions] had and this one dropped, so a
   /// saved copy of an old version can be told from the owner's own work.
   final Set<String> retiredKeys;
@@ -53,10 +58,22 @@ class CarProfile {
   /// is saved is an older version of this profile's own; anything the
   /// owner wrote is left alone. A name the app made up ("My car") becomes
   /// the profile's.
+  ///
+  /// A car that has an older [revision] gets only the new definitions, on
+  /// the same condition; its name and settings are the owner's by then.
   Car applyTo(Car car) {
-    if (car.profile == id) return car;
+    if (car.profile == id) {
+      if (car.profileRevision >= revision) return car;
+      return car.copyWith(
+        profileRevision: revision,
+        extendedJson: definitions.isNotEmpty && _ours(car.extendedJson)
+            ? definitions
+            : null,
+      );
+    }
     return car.copyWith(
       profile: id,
+      profileRevision: revision,
       name: RegExp(r'^(My car|Car \d+)$').hasMatch(car.name) ? name : null,
       extendedJson: definitions.isNotEmpty && _ours(car.extendedJson)
           ? definitions
@@ -99,6 +116,7 @@ class CarProfile {
                   ? await read(p['definitions'] as String)
                   : '',
               groupRequests: p['group_requests'] == true,
+              revision: p['revision'] is int ? p['revision'] as int : 1,
               retiredKeys: {
                 if (p['retired_keys'] is List)
                   for (final k in p['retired_keys'] as List) '$k',

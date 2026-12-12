@@ -12,6 +12,7 @@ class Car {
     this.vin = '',
     this.notes = '',
     this.profile = '',
+    this.profileRevision = 0,
     this.chartSignals = const [],
     this.excludedPids = const {},
     this.fastOnly = false,
@@ -32,6 +33,9 @@ class Car {
   /// they are applied once and the owner's later changes stand. Empty for
   /// none.
   final String profile;
+
+  /// Which revision of that profile's definitions the car has.
+  final int profileRevision;
 
   /// Whatever the owner wants to remember: engine, mileage, what is wrong.
   final String notes;
@@ -60,6 +64,7 @@ class Car {
     String? vin,
     String? notes,
     String? profile,
+    int? profileRevision,
     List<String>? chartSignals,
     Set<int>? excludedPids,
     bool? fastOnly,
@@ -69,6 +74,7 @@ class Car {
   }) => Car(
     id: id,
     profile: profile ?? this.profile,
+    profileRevision: profileRevision ?? this.profileRevision,
     name: name ?? this.name,
     vin: vin ?? this.vin,
     notes: notes ?? this.notes,
@@ -86,6 +92,7 @@ class Car {
     'vin': vin,
     'notes': notes,
     'profile': profile,
+    'profileRevision': profileRevision,
     'chartSignals': chartSignals,
     'excludedPids': [for (final x in excludedPids) x.toRadixString(16)],
     'fastOnly': fastOnly,
@@ -107,6 +114,9 @@ class Car {
       vin: j['vin'] is String ? j['vin'] as String : '',
       notes: j['notes'] is String ? j['notes'] as String : '',
       profile: j['profile'] is String ? j['profile'] as String : '',
+      profileRevision: j['profileRevision'] is int
+          ? j['profileRevision'] as int
+          : (j['profile'] is String && j['profile'] != '' ? 1 : 0),
       chartSignals: strings(j['chartSignals']),
       excludedPids: {
         for (final h in strings(j['excludedPids'])) ?int.tryParse(h, radix: 16),

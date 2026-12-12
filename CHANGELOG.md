@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.5 - 2026-12-11
+
+- Forester: CVT fluid temperature is back, read from the identifier the
+  car's transmission computer lists (10D2). It has not yet been watched
+  through a warm-up, so check it against a cold start. Alternator duty is
+  removed; it never moved.
+- A car that was set up from the app's defaults now gets updated
+  definitions when a release improves them. Definitions you wrote
+  yourself are still left alone.
+
 ## 0.2.4 - 2026-12-08
 
 - **Android: this release is signed with a new, permanent key.** Earlier
