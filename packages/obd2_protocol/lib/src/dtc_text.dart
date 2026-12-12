@@ -1,9 +1,11 @@
 /// Plain-language descriptions of the generic (SAE J2012) trouble codes,
 /// written for this app. Manufacturer-specific codes (P1xxx, most of
 /// P3xxx, and the chassis and body ranges) mean different things on
-/// different makes, so they get only their family.
+/// different makes, so they get only their family unless the VIN names a
+/// maker whose own list the app has.
 library;
 
+import 'dtc_text_makers.dart';
 import 'dtc_text_subaru.dart';
 
 /// What [code] means: the specific description when the code is a generic
@@ -14,15 +16,65 @@ String? describeDtc(String code, {String? vin}) =>
     dtcDescription(code) ?? makerDtcDescription(code, vin) ?? dtcFamily(code);
 
 /// The maker's own meaning of [code] on the car with [vin], marked with
-/// the maker's name, or null. Only Subaru so far.
+/// the maker's name, or null. The maker is the VIN's first three
+/// characters (the world manufacturer identifier).
 String? makerDtcDescription(String code, String? vin) {
   if (vin == null || vin.length < 3) return null;
-  // Subaru's world manufacturer identifiers: Japan and Indiana.
-  const subaru = {'JF1', 'JF2', 'JF3', '4S3', '4S4'};
-  if (!subaru.contains(vin.substring(0, 3).toUpperCase())) return null;
-  final text = subaruDtcs[code.toUpperCase()];
-  return text == null ? null : '$text (Subaru)';
+  final wmi = vin.substring(0, 3).toUpperCase();
+  for (final m in _makers) {
+    if (!m.wmis.contains(wmi)) continue;
+    final text = m.codes[code.toUpperCase()];
+    return text == null ? null : '$text (${m.name})';
+  }
+  return null;
 }
+
+/// Makers whose own codes the app knows, by the identifiers of their car
+/// and light truck plants (North American and home-market ones).
+const _makers = <({String name, Set<String> wmis, Map<String, String> codes})>[
+  (
+    name: 'Subaru',
+    wmis: {'JF1', 'JF2', 'JF3', '4S3', '4S4'},
+    codes: subaruDtcs,
+  ),
+  (
+    name: 'Ford',
+    wmis: {
+      '1FA', '1FB', '1FC', '1FD', '1FM', '1FT', '2FA', '2FM', '2FT', //
+      '3FA', '3FM', '3FT', '1ZV', 'NM0', '1LN', '2LM', '3LN', '5LM', //
+      '1ME', '2ME', '4M2',
+    },
+    codes: fordDtcs,
+  ),
+  (
+    name: 'GM',
+    wmis: {
+      '1G1', '1G2', '1G3', '1G4', '1G6', '1G8', '1GB', '1GC', '1GK', //
+      '1GM', '1GN', '1GT', '1GY', '2G1', '2G2', '2G4', '2GC', '2GK', //
+      '2GN', '2GT', '3G1', '3G5', '3G7', '3GC', '3GK', '3GN', '3GT', //
+      '5GA', '5GT', '5GZ', 'KL7', 'KL8',
+    },
+    codes: gmDtcs,
+  ),
+  (
+    name: 'Toyota',
+    wmis: {
+      'JT2', 'JT3', 'JT4', 'JT6', 'JT8', 'JTD', 'JTE', 'JTH', 'JTJ', //
+      'JTK', 'JTL', 'JTM', 'JTN', '2T1', '2T2', '2T3', '3TM', '4T1', //
+      '4T3', '4T4', '5TB', '5TD', '5TE', '5TF', '5TN', '5YF', '58A',
+    },
+    codes: toyotaDtcs,
+  ),
+  (
+    name: 'Honda',
+    wmis: {
+      'JHM', 'JHL', 'JH4', '1HG', '2HG', '3HG', '19X', '19U', '5FN', //
+      '5FP', '5J6', '5J8', '2HK', '2HN', '2HJ', 'SHH', '5KB', '7FA', //
+      '3CZ', '5FR',
+    },
+    codes: hondaDtcs,
+  ),
+];
 
 /// The specific description of a generic code, or null.
 String? dtcDescription(String code) => _table[code.toUpperCase()];

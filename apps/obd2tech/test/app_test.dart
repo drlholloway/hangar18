@@ -344,7 +344,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('extended-save')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('already a standard signal'), findsOneWidget);
+    // The buttons wrap onto a second row, which can sit under the
+    // navigation bar until it is scrolled to.
+    await tester.ensureVisible(find.byKey(const ValueKey('extended-example')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('extended-example')));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('extended-save')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('extended-save')));
     await tester.pump(const Duration(milliseconds: 300));

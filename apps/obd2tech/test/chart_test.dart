@@ -333,6 +333,40 @@ void main() {
     expect(defs['oil_level_ok']!.decode([0x00]), 0);
   });
 
+  test('the Forester discovery set is the usual one plus raw readings', () {
+    List<ExtendedPid> read(String name) =>
+        ExtendedPid.parseJson(File('assets/cars/$name').readAsStringSync());
+    final usual = read('subaru_forester_2014_fb25.json');
+    final all = read('subaru_forester_2014_fb25_discovery.json');
+    expect(all.length, 118);
+    expect(all.map((x) => x.key).toSet().length, all.length);
+    expect(all.map((x) => x.source).toSet().length, all.length);
+    expect(
+      all.take(usual.length).map((x) => '${x.key} ${x.source}'),
+      usual.map((x) => '${x.key} ${x.source}'),
+    );
+    final raw = all.skip(usual.length).toList();
+    for (final x in raw) {
+      expect(x.key, matches(RegExp(r'^x7e[01]_[0-9a-f]{4}$')));
+      expect(
+        x.source,
+        '22${x.key.substring(5).toUpperCase()}@'
+        '${x.key.substring(1, 4).toUpperCase()}',
+      );
+      // Only ever a read of one identifier, which the policy lets through.
+      final command = x.source.split('@').first;
+      expect(checkCommand(command), command, reason: x.key);
+    }
+    final byKey = {for (final x in raw) x.key: x};
+    // As the car answered: 7E904 62 104F 73 and 7E905 62 113A 0E54.
+    expect(byKey['x7e1_104f']!.decode([0x73]), 0x73);
+    expect(byKey['x7e1_113a']!.decode([0x0E, 0x54]), 0x0E54);
+    // Named already, refused, or all ones on the car: not in the set.
+    for (final gone in ['x7e1_10d2', 'x7e1_1041', 'x7e0_1089', 'x7e0_10b2']) {
+      expect(byKey.containsKey(gone), isFalse, reason: gone);
+    }
+  });
+
   test('a known car gets its defaults once, by VIN', () async {
     final profiles = await CarProfile.parseIndex(
       File('assets/cars/profiles.json').readAsStringSync(),

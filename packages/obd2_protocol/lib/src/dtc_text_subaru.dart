@@ -1,7 +1,9 @@
-/// Subaru's own powertrain codes (P1xxx), in this app's words. Not
-/// complete: these are the ones Subaru's service manuals list for its
-/// gasoline engines from about 2000 on. A code missing here falls back to
-/// its family.
+/// Subaru's own codes, in this app's words. Not complete: the powertrain
+/// ones (P1xxx) are those Subaru's service manuals list for its gasoline
+/// engines from about 2000 on; the chassis ones are the anti-lock brake
+/// and stability control codes of roughly 2008 to 2014 (the two-digit
+/// code after C00), and the network ones are a handful. A code missing
+/// here falls back to its family.
 const Map<String, String> subaruDtcs = {
   'P1086': 'Tumble generator valve position sensor 2 circuit low',
   'P1087': 'Tumble generator valve position sensor 2 circuit high',
@@ -71,4 +73,38 @@ const Map<String, String> subaruDtcs = {
   'P1701': 'Cruise control set signal, at the transmission computer',
   'P1711': 'Engine torque control signal 1',
   'P1712': 'Engine torque control signal 2',
+
+  // Anti-lock brakes and stability control. These come from the brake
+  // module, which only answers a request for codes on some cars.
+  'C0021': 'Front right wheel speed sensor circuit open or shorted',
+  'C0022': 'Front right wheel speed sensor signal',
+  'C0023': 'Front left wheel speed sensor circuit open or shorted',
+  'C0024': 'Front left wheel speed sensor signal',
+  'C0025': 'Rear right wheel speed sensor circuit open or shorted',
+  'C0026': 'Rear right wheel speed sensor signal',
+  'C0027': 'Rear left wheel speed sensor circuit open or shorted',
+  'C0028': 'Rear left wheel speed sensor signal',
+  'C0029': 'Wheel speed sensor signal, one of the four',
+  'C0031': 'Front right brake inlet valve',
+  'C0032': 'Front right brake outlet valve',
+  'C0033': 'Front left brake inlet valve',
+  'C0034': 'Front left brake outlet valve',
+  'C0035': 'Rear right brake inlet valve',
+  'C0036': 'Rear right brake outlet valve',
+  'C0037': 'Rear left brake inlet valve',
+  'C0038': 'Rear left brake outlet valve',
+  'C0041': 'Brake control module fault',
+  'C0042': 'Brake control module supply voltage',
+  'C0047': 'Brake control module: CAN communication',
+  'C0051': 'Brake valve relay',
+  'C0052': 'Brake pump motor or its relay',
+  'C0054': 'Stop light switch',
+  'C0056': 'Acceleration (G) sensor',
+  'C0071': 'Steering angle sensor',
+  'C0072': 'Yaw rate sensor',
+  'C0073': 'Lateral acceleration sensor',
+  'C0074': 'Brake pressure sensor',
+  'U1201': 'High speed CAN: message counter abnormal',
+  'U1235': 'Lost communication with EyeSight',
+  'U1433': 'Invalid data received from EyeSight',
 };

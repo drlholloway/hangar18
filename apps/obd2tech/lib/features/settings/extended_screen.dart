@@ -172,6 +172,23 @@ class _ExtendedScreenState extends ConsumerState<ExtendedScreen> {
                     },
                     child: const Text('2014 Forester 2.5'),
                   ),
+                  // The same set plus everything else that car lists, as raw
+                  // numbers: for a drive or two, to work out what they are.
+                  OutlinedButton(
+                    key: const ValueKey('extended-forester-discovery'),
+                    onPressed: () async {
+                      final text = await rootBundle.loadString(
+                        'assets/cars/'
+                        'subaru_forester_2014_fb25_discovery.json',
+                      );
+                      setState(() {
+                        _text.text = text;
+                        _error = null;
+                        _saved = null;
+                      });
+                    },
+                    child: const Text('Forester, with unidentified readings'),
+                  ),
                   OutlinedButton(
                     key: const ValueKey('extended-example'),
                     onPressed: () => setState(() {

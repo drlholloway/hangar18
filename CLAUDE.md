@@ -38,7 +38,10 @@ downward.
   the one that matters. When a shipped file changes, raise the profile's
   `revision` so cars that already have it get the new set, and list any
   dropped key under `retired_keys` so saved copies are still recognized
-  as the app's.
+  as the app's. `subaru_forester_2014_fb25_discovery.json` is that set
+  plus every identifier the car lists that has no name yet, as raw
+  numbers (`x7e0_…`, `x7e1_…`); when one is worked out it moves to the
+  usual file under a real key and leaves the discovery one.
 - `packaging/icon/make_icon.py` — draws the icon masters (Pillow).
 - `apps/obd2tech/` — Flutter app (Riverpod, go_router, shared_preferences).
   Holds the links that need plugins: `BleLink` (universal_ble) and

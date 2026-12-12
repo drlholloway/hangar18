@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'services/car_profiles.dart';
+import 'services/lifecycle_log.dart';
 import 'services/providers.dart';
 import 'services/settings.dart';
 
@@ -24,14 +25,10 @@ class _Obd2TechAppState extends ConsumerState<Obd2TechApp> {
 
   // Written into the session, so a log that stops shows whether the app
   // was in front at the time.
+  final _lifecycleLog = LifecycleLog();
   late final _lifecycle = AppLifecycleListener(
     onStateChange: (state) {
-      final text = switch (state) {
-        AppLifecycleState.resumed => 'app in front',
-        AppLifecycleState.paused => 'app in the background',
-        AppLifecycleState.detached => 'app closing',
-        _ => null,
-      };
+      final text = _lifecycleLog.next(state);
       if (text != null) ref.read(controllerProvider).addEvent(text);
     },
   );

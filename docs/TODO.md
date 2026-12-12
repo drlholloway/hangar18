@@ -20,19 +20,28 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       `.obd.jsonl` name?), pinch zoom on a session chart, and loading a
       definitions file.
 - [ ] Forester: confirm `cvt_c` (10D2 at 7E1, A - 50) on a cold start: it
-      should start near ambient and lag the coolant. The 2026-12-11 log
-      holds the scan (112 engine and 61 transmission identifiers, one raw
-      reading each) for working out more. Engine 10DE read the same byte
-      as 10D2, and 10DF the same as 1134.
+      should start near ambient and lag the coolant.
+- [ ] Forester: a drive with "Forester, with unidentified readings"
+      loaded (Settings → Manufacturer data), ideally from cold. The scan
+      in the 2026-12-11 log was taken with the engine off and holds one
+      reading of each identifier, which is not enough to name any of
+      them; the drive gives each about one reading a minute beside the
+      known signals. Then name what can be named, add it to the usual set
+      (raise the profile's `revision`) and drop it from the discovery
+      file. Starting points: engine 10DE read the same byte as 10D2, and
+      10DF the same as 1134.
 - [ ] One oil-level reading of "low" for about ten seconds while braking
       (2026-12-11, 25:54). Watch whether it repeats.
-- [ ] One return to the foreground was not logged (2026-12-09: two
-      "app in the background" in a row).
+- [ ] 2026-12-09 had two "app in the background" lines in a row. Likely
+      cause: Android showed the app without giving it the focus (the
+      screen coming on under the lock screen), which Flutter does not call
+      resumed. The log now says "app shown, but not in front" for that;
+      confirm in a log from the phone.
 
 ## Later
 
-- [ ] **P0172 on the Forester** (the reason for the app): four drives,
-      no code back, total trim about -4% everywhere. Still wanted: a drive
+- [ ] **P0172 on the Forester** (the reason for the app): six drives,
+      no code back, total trim about -3% everywhere. Still wanted: a drive
       from fully cold.
 - [x] GPS keeps arriving with the screen off on Android: 308 fixes at
   a steady 5 s over the same drive.
@@ -40,9 +49,8 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       classic Bluetooth is a serial port on Linux and unavailable on iOS.
 - [ ] Manufacturer data on a 29-bit car, and the start-of-session scan
       there (it only walks 11-bit modules today).
-- [ ] Code descriptions for more makers' own codes (Subaru's P1xxx are in),
-      and Subaru's chassis and network codes.
-- [ ] Widget tests for the sessions list's car filter and the adapter
-      list's Classic-first order (both are untested UI).
+- [ ] Makers' own code descriptions (Subaru, Ford, GM, Toyota, Honda)
+      were written from memory, not checked against service manuals.
+      Check any that turns up on a real car; other makers have none.
 - [ ] The macOS zip from the release workflow has not been opened on a
       Mac yet.

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.2.6 - 2026-12-12
+
+- Forester: a second definitions set, "Forester, with unidentified
+  readings" (Settings → Manufacturer data), adds the 107 readings the car
+  lists that the app cannot name yet, recorded as raw numbers. Use it for
+  a drive or two so they can be worked out, then go back to the usual
+  set: while it is on, slow signals such as coolant temperature arrive
+  about once a minute instead of every fifteen seconds.
+- Code descriptions for Ford, GM, Toyota and Honda's own most common
+  codes, chosen by the VIN, and for Subaru's brake, stability control and
+  EyeSight network codes.
+- The log now says when the app was shown without coming to the front
+  (the screen lighting up under the lock screen, for example). Before,
+  that left two "app in the background" lines in a row.
+
 ## 0.2.5 - 2026-12-11
 
 - Forester: CVT fluid temperature is back, read from the identifier the

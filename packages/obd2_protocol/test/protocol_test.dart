@@ -477,6 +477,46 @@ void main() {
     expect(dtcDescriptionCount, greaterThan(500));
   });
 
+  test("other makers' codes, and Subaru's brake and network ones", () {
+    const forester = 'JF2SJAEC0EH000000';
+    expect(
+      describeDtc('C0071', vin: forester),
+      'Steering angle sensor (Subaru)',
+    );
+    expect(describeDtc('C0023', vin: forester), contains('Front left'));
+    expect(describeDtc('U1235', vin: forester), contains('EyeSight'));
+    // A generic network code is the same on every make.
+    expect(describeDtc('U0101', vin: forester), isNot(contains('Subaru')));
+    // Not a Subaru: the same number is only its family.
+    expect(describeDtc('C0071', vin: '1FTFW1E50NF000000'), 'Chassis');
+
+    // One number, four meanings: the VIN decides.
+    expect(
+      describeDtc('P1121', vin: '1FTFW1E50NF000000'),
+      'Throttle position sensor disagrees with the air flow sensor (Ford)',
+    );
+    expect(
+      describeDtc('P1121', vin: '1G1ZT53826F000000'),
+      'Throttle position sensor circuit intermittent, high (GM)',
+    );
+    expect(
+      describeDtc('P1121', vin: '4T1BE46K07U000000'),
+      'Accelerator pedal position sensor range or performance (Toyota)',
+    );
+    expect(
+      describeDtc('P1121', vin: '1HGCM82633A000000'),
+      'Throttle position lower than expected (Honda)',
+    );
+    expect(describeDtc('P1000', vin: '1FAHP3F20CL000000'), contains('not a'));
+    expect(describeDtc('P1456', vin: '2HGFG12648H000000'), contains('tank'));
+    expect(describeDtc('p1349', vin: 'JTDKB20U093000000'), contains('valve'));
+    // A maker the app has no list for.
+    expect(
+      describeDtc('P1121', vin: 'WVWZZZ1KZ6W000000'),
+      'Powertrain, manufacturer specific',
+    );
+  });
+
   test('signal keys are unique across the table', () {
     final keys = <String>{};
     final shared = <String>{};
