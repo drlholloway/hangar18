@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Android: the app's data is no longer included in Android's automatic
+  backup, so saved cars and logs are not uploaded to a Google account. A
+  new phone starts with an empty garage; copy logs across yourself.
+
 ## 0.2.6 - 2026-12-12
 
 - Forester: a second definitions set, "Forester, with unidentified
