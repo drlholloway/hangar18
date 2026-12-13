@@ -40,7 +40,7 @@ build-apk:
 
 # redraw the icon masters (uv fetches Pillow) and regenerate every platform's icon set
 icons:
-    uv run --with pillow packaging/icon/make_icon.py
+    uv run --python 3.11 --with pillow packaging/icon/make_icon.py
     cd apps/obd2tech && dart run flutter_launcher_icons
 
 # compile the CLI to build/obd2
