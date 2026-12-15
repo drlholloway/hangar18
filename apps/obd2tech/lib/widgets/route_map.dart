@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One recorded position, with the value of the signal the route is
 /// colored by at that moment (null where there was none yet).

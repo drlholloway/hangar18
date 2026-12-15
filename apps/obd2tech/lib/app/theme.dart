@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const okColor = Color(0xFF2E8B46);
 const warnColor = Color(0xFFC98A1B);
