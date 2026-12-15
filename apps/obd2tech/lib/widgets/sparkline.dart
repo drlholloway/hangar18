@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small line of recent values, scaled to its own range.
 class Sparkline extends StatelessWidget {

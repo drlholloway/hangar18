@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obd2_log/obd2_log.dart';
@@ -126,6 +126,8 @@ void main() {
     );
     await tester.tap(find.text('Sessions').last);
     await pumpUntil(tester, find.text('All cars'));
+    // The page ignores taps until its transition has finished.
+    await tester.pumpAndSettle();
 
     Finder rows() => find.byIcon(Icons.description_outlined);
     // The chips scroll sideways; the test font makes them wide.
