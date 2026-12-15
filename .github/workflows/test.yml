@@ -32,8 +32,11 @@ jobs:
           for p in packages/obd2_protocol packages/obd2_transport packages/obd2_log packages/obd2_device tools/obd2_cli; do
             (cd $p && dart test)
           done
+      # Infos stay non-fatal, as with dart analyze above: Flutter 3.50 deprecates
+      # package:flutter/material.dart, and moving to package:material_ui changes
+      # widget behavior enough to be its own piece of work.
       - name: app widget tests
-        run: cd apps/obd2tech && flutter analyze && flutter test
+        run: cd apps/obd2tech && flutter analyze --no-fatal-infos && flutter test
   android:
     name: Android debug APK
     runs-on: ubuntu-latest
