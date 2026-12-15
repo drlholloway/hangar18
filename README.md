@@ -56,7 +56,7 @@ plotting.
 
 ## Build
 
-Flutter 3.47 or later.
+Flutter 3.50 or later.
 
 ```sh
 just get

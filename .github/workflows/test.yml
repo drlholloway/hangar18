@@ -13,7 +13,7 @@ permissions:
 # some package versions. After upgrading Flutter on the dev machine: run
 # `flutter pub get`, commit pubspec.lock, and put the new version here.
 env:
-  FLUTTER_VERSION: 3.47.2
+  FLUTTER_VERSION: 3.50.3
 
 jobs:
   test:
