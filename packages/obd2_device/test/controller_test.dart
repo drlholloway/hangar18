@@ -380,17 +380,47 @@ void main() {
       ..extendedPids = [SimulatedCar.demoExtended];
     await c.connect(SimulatedLink.adapter, sink: sink);
     await until(c, (s) => s.phase == Phase.logging);
+    // Live data does not wait for the scan.
+    expect(sink.of<InfoRecord>().map((i) => i.key),
+        isNot(contains('extended_dids_7E0')));
+    await until(
+        c,
+        (_) => sink
+            .of<EventRecord>()
+            .any((e) => e.text == 'manufacturer data: scan finished'));
+    await c.valueStream.where((v) => v.containsKey('rpm')).first;
     await c.disconnect();
     final log = SessionLog(sink.records);
     expect(log.info('extended_dids_7E0'), ['1101']);
     expect(log.info('extended_dids_7E1'), isEmpty);
     final tx = sink.of<QueryRecord>().map((q) => q.tx).toList();
+    final logging = sink.records
+        .indexWhere((r) => r is EventRecord && r.text == 'logging live data');
+    final firstScan =
+        sink.records.indexWhere((r) => r is QueryRecord && r.tx == '221000');
+    expect(firstScan, greaterThan(logging));
+    // A few requests at a time, each batch between the module's address
+    // and the standard one, with live data in between.
     final start = tx.indexOf('221000');
-    expect(tx[start - 1], 'ATSH7E0');
-    expect(tx.sublist(start, start + 11), [
+    expect(tx.sublist(start - 1, start + 4),
+        ['ATSH7E0', '221000', '221020', '221040', 'ATSH7DF']);
+    expect(tx.sublist(start + 4, tx.indexOf('221060')),
+        contains(startsWith('01')));
+    // Every bitmap of the engine controller, then the one the
+    // transmission controller answers with nothing in it.
+    final bitmap = RegExp(r'^221[0-9A-F][02468ACE]0$');
+    expect(tx.where(bitmap.hasMatch).toList(), [
       '221000', '221020', '221040', '221060', '221080', '2210A0', //
-      '2210C0', '2210E0', '221100', '221101', 'ATSH7DF',
+      '2210C0', '2210E0', '221100', '221000',
     ]);
+    // What the bitmaps list is read straight after them.
+    final listed = tx.sublist(tx.indexOf('221100') + 1);
+    expect(listed.firstWhere((t) => t.startsWith('22')), '221101');
+    for (var i = 0; i < tx.length; i++) {
+      if (tx[i] == 'ATSH7E0' || tx[i] == 'ATSH7E1') {
+        expect(tx.sublist(i + 1, i + 5), contains('ATSH7DF'));
+      }
+    }
     expect(sink.of<EventRecord>().map((e) => e.text),
         contains('manufacturer data: 7E0 offers 1 identifiers'));
   });

@@ -108,7 +108,8 @@ by the adapter's kind.
   dump from this exact model) and from owners' Torque / ScanGauge settings
   for CVT temperature; none of their code or files is in this repo. Subaru
   announces its service 22 identifiers with bitmaps at 1000, 1020..., so
-  the optional start-of-session scan can list and read them all.
+  the optional scan can list and read them all. It runs a few requests at
+  a time between rounds of live data, so recording does not wait for it.
 - **GPS is the device's, opt-in, and stays in the log.** A `gps` record
   type; speed and altitude double as signals. Asked for when the switch is
   turned on, never at connect.

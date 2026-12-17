@@ -80,7 +80,12 @@ class SessionSummary {
             slowestTx = r.tx;
           }
           _durSum += r.durMs;
-          if (r.values.isNotEmpty) {
+          // Anything the car answered counts, decoded or not: a reply
+          // nobody has a definition for still shows the link was alive.
+          // The adapter's own commands say nothing about the car.
+          if (r.error == null &&
+              r.rx.isNotEmpty &&
+              !r.tx.toUpperCase().startsWith('AT')) {
             final gap = r.ms - _lastDataMs;
             if (_lastDataMs >= 0 && gap > longestGapMs) {
               longestGapMs = gap;

@@ -218,11 +218,11 @@ class _ExtendedScreenState extends ConsumerState<ExtendedScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('List what the car offers'),
                 subtitle: const Text(
-                  'At the start of each session, asks the engine and '
-                  'transmission computers which manufacturer values they '
-                  'have and reads each once into the log. Works on Subarus; '
-                  'other makes may not answer. Adds up to half a minute to '
-                  'the start.',
+                  'Once each session, asks the engine and transmission '
+                  'computers which manufacturer values they have and reads '
+                  'each once into the log. Works on Subarus; other makes '
+                  'may not answer. Recording starts right away; live data '
+                  'is slower for the first minute or two.',
                 ),
                 value: ref.watch(settingsProvider).scanExtended,
                 onChanged: (v) => ref

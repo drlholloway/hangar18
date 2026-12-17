@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.7 - 2026-12-17
 
+- "List what the car offers" no longer holds up recording. The list is
+  now read a few requests at a time alongside live data, which starts as
+  soon as the car answers; before, a Forester's first minute went
+  unrecorded. Live data is slower until the list is through, and the log
+  says "manufacturer data: scan finished" when it is.
+- `obd2 summarize`: the longest gap between good replies now counts every
+  reply the car gave, not only the ones the app could decode, so reading
+  the manufacturer list no longer shows up as a gap.
 - Android: the app's data is no longer included in Android's automatic
   backup, so saved cars and logs are not uploaded to a Google account. A
   new phone starts with an empty garage; copy logs across yourself.

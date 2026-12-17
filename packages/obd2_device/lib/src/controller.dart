@@ -59,12 +59,17 @@ class ObdController {
   /// snapshot starts.
   List<ExtendedPid> extendedPids = const [];
 
-  /// At the start of a session, ask the engine and transmission
-  /// controllers which manufacturer identifiers they offer (the bitmap
-  /// scheme Subaru uses, from 1000 up) and read each one once. The raw
-  /// replies land in the log, so values nobody has a definition for yet
-  /// can be worked out later. Adds some seconds to the start.
+  /// Once per session, ask the engine and transmission controllers which
+  /// manufacturer identifiers they offer (the bitmap scheme Subaru uses,
+  /// from 1000 up) and read each one once. The raw replies land in the
+  /// log, so values nobody has a definition for yet can be worked out
+  /// later. Done a few requests at a time between rounds of live data, so
+  /// recording starts at once; live data is slower until it is through.
   bool scanExtended = false;
+
+  /// How many scan requests go out between two rounds of live data.
+  static const scanRequestsPerCycle = 3;
+  _ExtendedScan? _scan;
   List<ExtendedPid> _extended = const [];
 
   /// Called once the car's VIN is known, before the list of what to record
@@ -445,48 +450,70 @@ class ObdController {
       if (_stop) return;
       await _readExtended(elm, x);
     }
-    if (scanExtended && elevenBit) {
-      for (final module in const ['7E0', '7E1']) {
-        if (_stop) return;
-        await _scanExtended(elm, module);
-      }
-    }
+    // The scan itself runs from the polling loop, so live data is not
+    // held up by it.
+    _scan = scanExtended && elevenBit ? _ExtendedScan(['7E0', '7E1']) : null;
   }
 
-  /// Walks one module's support bitmaps and reads everything they list.
-  Future<void> _scanExtended(Elm327 elm, String module) async {
-    final found = <int>[];
+  /// The next few requests of the scan: one module's support bitmaps, then
+  /// everything they list, each read once. Always ends back at the
+  /// standard address. A lost reply leaves the scan where it was, to be
+  /// asked again next time; [onTimeout] decides whether that is one too
+  /// many.
+  Future<void> _scanStep(Elm327 elm, void Function(LinkException) onTimeout,
+      void Function() onReply) async {
+    final scan = _scan;
+    if (scan == null) return;
+    final module = scan.modules.first;
     await elm.query('ATSH$module');
     try {
-      for (var base = 0x1000; base < 0x1800 && !_stop; base += 0x20) {
-        final r =
-            await elm.query('22${hexByte(base >> 8)}${hexByte(base & 0xFF)}');
-        final data = decodeDataById(r.messages, base);
-        if (data == null || data.length < 4) break;
-        found.addAll(decodeSupportedDids(data, base));
-        if (data[3] & 1 == 0) break;
+      for (var n = 0; n < scanRequestsPerCycle && !_stop; n++) {
+        final found = scan.found;
+        if (!scan.listed) {
+          final base = scan.base;
+          final r =
+              await elm.query('22${hexByte(base >> 8)}${hexByte(base & 0xFF)}');
+          onReply();
+          final data = decodeDataById(r.messages, base);
+          final more = data != null && data.length >= 4;
+          if (more) found.addAll(decodeSupportedDids(data, base));
+          scan.base += 0x20;
+          if (more && data[3] & 1 == 1 && scan.base < 0x1800) continue;
+          found.removeWhere((d) => d & 0x1F == 0); // the bitmaps themselves
+          scan.listed = true;
+          _info('extended_dids_$module', [
+            for (final d in found)
+              d.toRadixString(16).toUpperCase().padLeft(4, '0'),
+          ]);
+          if (found.isNotEmpty) {
+            _event('manufacturer data: $module offers ${found.length} '
+                'identifiers');
+          }
+        } else if (scan.next < found.length) {
+          final d = found[scan.next];
+          final x = _extended
+              .where((x) => x.header == module && x.did == d)
+              .firstOrNull;
+          await elm.query('22${hexByte(d >> 8)}${hexByte(d & 0xFF)}',
+              decode: (r) {
+            final data = decodeDataById(r.messages, d);
+            final v = data == null ? null : x?.value(data);
+            return v == null ? const {} : {x!.key: v};
+          });
+          onReply();
+          scan.next++;
+        }
+        if (scan.listed && scan.next >= found.length) {
+          scan.nextModule();
+          if (scan.modules.isEmpty) {
+            _scan = null;
+            _event('manufacturer data: scan finished');
+          }
+          break;
+        }
       }
-      found.removeWhere((d) => d & 0x1F == 0); // the bitmaps themselves
-      _info('extended_dids_$module', [
-        for (final d in found)
-          d.toRadixString(16).toUpperCase().padLeft(4, '0'),
-      ]);
-      if (found.isEmpty) return;
-      _event('manufacturer data: $module offers ${found.length} identifiers');
-      final defs = {
-        for (final x in _extended)
-          if (x.header == module) x.did: x,
-      };
-      for (final d in found) {
-        if (_stop) return;
-        final x = defs[d];
-        await elm.query('22${hexByte(d >> 8)}${hexByte(d & 0xFF)}',
-            decode: (r) {
-          final data = decodeDataById(r.messages, d);
-          final v = data == null ? null : x?.value(data);
-          return v == null ? const {} : {x!.key: v};
-        });
-      }
+    } on LinkException catch (e) {
+      onTimeout(e);
     } finally {
       // Unless the link has gone, in which case this throws as well and
       // the session ends either way.
@@ -749,6 +776,13 @@ class ObdController {
           break;
         }
       }
+      if (_scan != null && !_stop) {
+        await _serviceClear(elm);
+        await _scanStep(elm, (e) {
+          if (e.kind != LinkErrorKind.timeout || ++timeouts >= 3) throw e;
+        }, () => timeouts = 0);
+        asked++;
+      }
       cycle++;
       if (_stop) return;
       // Nothing left to ask: idle rather than spin.
@@ -795,5 +829,29 @@ class ObdController {
     unawaited(_valuesCtl.close());
     unawaited(_exchangeCtl.close());
     unawaited(_noteCtl.close());
+  }
+}
+
+/// Where the scan of the modules' manufacturer identifiers has got to.
+class _ExtendedScan {
+  _ExtendedScan(this.modules);
+
+  /// Modules still to do; the first is the one in hand.
+  final List<String> modules;
+
+  /// The next support bitmap to ask for, until [listed].
+  int base = 0x1000;
+  bool listed = false;
+  final List<int> found = [];
+
+  /// Index into [found] of the next identifier to read.
+  int next = 0;
+
+  void nextModule() {
+    modules.removeAt(0);
+    base = 0x1000;
+    listed = false;
+    found.clear();
+    next = 0;
   }
 }

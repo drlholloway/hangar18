@@ -20,7 +20,10 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
       `.obd.jsonl` name?), pinch zoom on a session chart, and loading a
       definitions file.
 - [ ] Forester: confirm `cvt_c` (10D2 at 7E1, A - 50) on a cold start: it
-      should start near ambient and lag the coolant.
+      should start near ambient and lag the coolant. One more reading
+      so far (2026-12-14 scan, recorded by 0.2.4): 0x45, so 19 °C, beside
+      28 °C coolant and 8 °C outside. Plausible, but A - 40 would fit that
+      one as well (29 °C); a watched warm-up settles it.
 - [ ] Forester: a drive with "Forester, with unidentified readings"
       loaded (Settings → Manufacturer data), ideally from cold. The scan
       in the 2026-12-11 log was taken with the engine off and holds one
@@ -40,14 +43,14 @@ Short index of open work. Design and decisions are in `../PLAN.md`.
 
 ## Later
 
-- [ ] **P0172 on the Forester** (the reason for the app): six drives,
-      no code back, total trim about -3% everywhere. Still wanted: a drive
+- [ ] **P0172 on the Forester** (the reason for the app): seven drives,
+      no code back, total trim about -3% warm and -5% below 40 °C. Still wanted: a drive
       from fully cold.
 - [x] GPS keeps arriving with the screen off on Android: 308 fixes at
   a steady 5 s over the same drive.
 - [ ] Linux, iOS and Windows targets. BLE works through the same plugin;
       classic Bluetooth is a serial port on Linux and unavailable on iOS.
-- [ ] Manufacturer data on a 29-bit car, and the start-of-session scan
+- [ ] Manufacturer data on a 29-bit car, and the once-a-session scan
       there (it only walks 11-bit modules today).
 - [ ] Makers' own code descriptions (Subaru, Ford, GM, Toyota, Honda)
       were written from memory, not checked against service manuals.

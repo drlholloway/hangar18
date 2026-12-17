@@ -39,6 +39,19 @@ void main() {
     expect(again.records.length, log.records.length);
   });
 
+  test('a reply nobody can decode still ends a gap; the adapter does not', () {
+    // The sweep's raw lines are from the Forester's log of 2026-12-17.
+    final s = SessionSummary(SessionLog.parse('''
+{"t":"q","ms":1000,"tx":"010C","rx":["7E804410C1AF8"],"dur":40,"d":{"rpm":1726.0}}
+{"t":"q","ms":3000,"tx":"221001","rx":["7E8056210010400"],"dur":60}
+{"t":"q","ms":5000,"tx":"221002","rx":["7E8056210020032"],"dur":60}
+{"t":"q","ms":6000,"tx":"ATRV","rx":["13.8V"],"dur":30,"d":{"adapter_v":13.8}}
+{"t":"q","ms":8500,"tx":"010C","rx":["7E804410C0FA0"],"dur":35,"d":{"rpm":1000.0}}
+'''));
+    expect(s.longestGapMs, 3500);
+    expect(s.longestGapAtMs, 5000);
+  });
+
   test('summary', () {
     final s = SessionSummary(log);
     expect(s.queries, 5);
